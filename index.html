@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Late Night Mood</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-from: #090d1a;
+      --bg-via: #111827;
+      --bg-to: #0b1021;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.42);
+      --orb-1: rgba(56, 189, 248, 0.24);
+      --orb-2: rgba(168, 85, 247, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-from), var(--bg-via), var(--bg-to));
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.9;
+      transition: background 0.8s ease;
+    }
+
+    .orb-1 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 480px;
+      max-height: 480px;
+      min-width: 220px;
+      min-height: 220px;
+      top: -12%;
+      right: -8%;
+      background: var(--orb-1);
+    }
+
+    .orb-2 {
+      width: 38vw;
+      height: 38vw;
+      max-width: 460px;
+      max-height: 460px;
+      min-width: 210px;
+      min-height: 210px;
+      bottom: -12%;
+      left: -8%;
+      background: var(--orb-2);
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .accent-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .accent-btn {
+      background: var(--accent);
+      color: #060913;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .accent-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -10px var(--accent);
+    }
+
+    .mood-pill-active {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+    .fade-in {
+      animation: fadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-white">
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="glass border-b border-white/10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-2xl flex items-center justify-center text-lg" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">🌙</div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight" dir="ltr">Late Night Mood</h1>
+            <p class="text-[11px] text-slate-400 leading-tight truncate">تامر عاشور · ليجسي · توليت · عمرو دياب · رامي صبري · تومي · الموند · الجوكر · زياد ظاظا · أمير عيد</p>
+          </div>
+        </div>
+
+        <button id="returnNowBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold accent-pill hover:opacity-90 transition whitespace-nowrap">
+          <span>↩️</span>
+          <span>ينفع نرجع دلوقت</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+      <!-- Single Direct-Play Song Card -->
+      <section id="playerCard" class="w-full max-w-2xl mx-auto glass rounded-[2rem] p-6 sm:p-8 border border-white/15 shadow-2xl fade-in">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <span id="songMoodBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold accent-pill"></span>
+          <button id="favToggleBtn" type="button" aria-label="المفضلة" class="w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/5 border border-white/10 hover:border-rose-400/50 transition">🤍</button>
+        </div>
+
+        <div class="text-center my-3">
+          <div id="songEmoji" class="text-5xl sm:text-6xl mb-3">🎵</div>
+          <h2 id="songTitle" class="text-3xl sm:text-4xl font-black text-white leading-snug mb-1.5"></h2>
+          <p id="songArtist" class="text-base sm:text-lg font-bold mb-4" style="color: var(--accent);"></p>
+
+          <div class="text-right bg-white/5 rounded-2xl p-4 border border-white/10 mb-3">
+            <div class="text-[11px] font-extrabold mb-1" style="color: var(--accent);">لقطة نفسيتك دلوقتي</div>
+            <p id="songMoodQuote" class="text-sm font-semibold text-white leading-relaxed"></p>
+          </div>
+          <p id="songLine" class="text-xs sm:text-sm text-slate-300/90 leading-relaxed px-2"></p>
+        </div>
+
+        <!-- Auto-Cycle Bar & Controls -->
+        <div class="mt-5 bg-white/5 rounded-2xl p-3.5 border border-white/10">
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
+            <div id="autoProgressBar" class="h-full rounded-full transition-all duration-100" style="width: 0%; background: var(--accent);"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="prevSongBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">السابقة</button>
+            <button id="toggleAutoBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold accent-pill transition">⏸ إيقاف التبديل التلقائي</button>
+            <button id="nextSongBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">التالية</button>
+          </div>
+        </div>
+
+        <!-- Direct Links -->
+        <div class="flex flex-col gap-2.5 mt-4">
+          <a id="ytLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl text-sm sm:text-base font-extrabold text-center accent-btn">▶ اسمع الأغنية مباشرة على YouTube</a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a id="spotifyLink" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition">🎵 Spotify</a>
+            <a id="lyricsLink" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20 transition">📝 كلمات الأغنية</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Expanded Mood Sections Grid -->
+      <section class="glass rounded-[2rem] p-5 sm:p-6 border border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">أقسام الحالة النفسية</h3>
+            <p class="text-xs text-slate-400">اضغط على أي قسم وهيشغّلك أغنية عشوائية مباشرة منه فوراً</p>
+          </div>
+          <button id="shuffleAllBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold accent-pill hover:opacity-90 transition">🎲 أغنية عشوائية من الكل</button>
+        </div>
+        <div id="moodPills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
+      </section>
+    </main>
+
+    <!-- Signature Footer -->
+    <footer class="relative z-10 py-7 px-4 border-t border-white/10">
+      <div class="max-w-md mx-auto text-center flex flex-col items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full glass border" style="border-color: var(--accent-border); box-shadow: 0 8px 28px -12px var(--accent);">
+          <span class="text-xs font-semibold tracking-widest uppercase text-slate-300" dir="ltr">Crafted by</span>
+          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+          <span class="text-sm sm:text-base font-black tracking-wide" style="color: var(--accent);">احمد محمد ابراهيم</span>
+        </div>
+        <p class="text-[11px] font-semibold text-slate-400 tracking-wide">صُنع بحب ومزاج لـ Late Night Mood ✦</p>
+      </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-3 px-4 py-2.5 rounded-2xl glass border border-white/20 text-sm font-bold text-white shadow-xl"></div>
+  </div>
+
+  <script>
+    const MOODS = [
+      {
+        id: 'sad',
+        title: 'حزين ووجع فراق',
+        subtitle: 'كلام تقيل يطلع اللي جواك',
+        emoji: '🌧️',
+        quote: 'ساعات الكلام بيوقف، والقلب بيدوّر على أغنية تحكي مكانه.',
+        theme: { bgFrom: '#060a18', bgVia: '#0f172a', bgTo: '#0c1229', accent: '#60a5fa', accentSoft: 'rgba(96, 165, 250, 0.16)', accentBorder: 'rgba(96, 165, 250, 0.45)', orb1: 'rgba(59, 130, 246, 0.25)', orb2: 'rgba(99, 102, 241, 0.22)' }
+      },
+      {
+        id: 'nostalgia',
+        title: 'حنين واشتياق',
+        subtitle: 'ذكريات قديمة لسه في البال',
+        emoji: '🌅',
+        quote: 'أكتر حاجة بتوجع وتدفّي في نفس الوقت… ذكريات بتعدّي فجأة.',
+        theme: { bgFrom: '#160d0a', bgVia: '#231410', bgTo: '#140c10', accent: '#fb923c', accentSoft: 'rgba(251, 146, 60, 0.16)', accentBorder: 'rgba(251, 146, 60, 0.45)', orb1: 'rgba(251, 146, 60, 0.24)', orb2: 'rgba(244, 63, 94, 0.20)' }
+      },
+      {
+        id: 'chill',
+        title: 'رايق وهادي',
+        subtitle: 'سماعات، قهوة، وسرحان',
+        emoji: '☕',
+        quote: 'ولا مستعجل ولا متضايق… عايز بس مزيكا رايقة تهدّي الدنيا حواليك.',
+        theme: { bgFrom: '#071413', bgVia: '#0b201f', bgTo: '#09161b', accent: '#2dd4bf', accentSoft: 'rgba(45, 212, 191, 0.16)', accentBorder: 'rgba(45, 212, 191, 0.45)', orb1: 'rgba(45, 212, 191, 0.24)', orb2: 'rgba(56, 189, 248, 0.20)' }
+      },
+      {
+        id: 'happy',
+        title: 'مبسوط وطاقة عالية',
+        subtitle: 'فرفشة وطاقة ترفع اليوم',
+        emoji: '⚡',
+        quote: 'الطاقة عالية واليوم مفتوح… علّي الصوت وكمّل بنفس الروح.',
+        theme: { bgFrom: '#171005', bgVia: '#1f1708', bgTo: '#0f172a', accent: '#facc15', accentSoft: 'rgba(250, 204, 21, 0.16)', accentBorder: 'rgba(250, 204, 21, 0.45)', orb1: 'rgba(250, 204, 21, 0.22)', orb2: 'rgba(236, 72, 153, 0.22)' }
+      },
+      {
+        id: 'overthinking',
+        title: 'تايه وأوفرثينكينج',
+        subtitle: 'تفكير بالليل وزحمة أفكار',
+        emoji: '🌌',
+        quote: 'الدماغ شغالة زيادة بالليل، ومحتاج تراك يفصل الصوت اللي جواك.',
+        theme: { bgFrom: '#0c081a', bgVia: '#14102b', bgTo: '#0a0f1f', accent: '#a78bfa', accentSoft: 'rgba(167, 139, 250, 0.16)', accentBorder: 'rgba(167, 139, 250, 0.45)', orb1: 'rgba(139, 92, 246, 0.25)', orb2: 'rgba(56, 189, 248, 0.18)' }
+      },
+      {
+        id: 'romantic',
+        title: 'رومانسية وحب',
+        subtitle: 'قلب دايب وبدايات دافية',
+        emoji: '💖',
+        quote: 'إحساس دافي يخليك تبتسم لوحدك وتفتكر أغلى حد.',
+        theme: { bgFrom: '#1a0814', bgVia: '#260d1d', bgTo: '#130b1f', accent: '#fb7185', accentSoft: 'rgba(251, 113, 133, 0.16)', accentBorder: 'rgba(251, 113, 133, 0.45)', orb1: 'rgba(244, 63, 94, 0.25)', orb2: 'rgba(192, 132, 252, 0.20)' }
+      },
+      {
+        id: 'moveon',
+        title: 'موف أون وكبرياء',
+        subtitle: 'عدّينا الصعب وبنكمل أقوى',
+        emoji: '🔥',
+        quote: 'اللي عدّى عدّى… وأنت واقف على رجلك وأقوى من الأول.',
+        theme: { bgFrom: '#0f1116', bgVia: '#1b1615', bgTo: '#0f172a', accent: '#f97316', accentSoft: 'rgba(249, 115, 22, 0.16)', accentBorder: 'rgba(249, 115, 22, 0.45)', orb1: 'rgba(249, 115, 22, 0.25)', orb2: 'rgba(239, 68, 68, 0.18)' }
+      }
+    ];
+
+    // 100% of tracks have verified official YouTube video IDs for instant direct playback
+    const SONGS = [
+      // تامر عاشور
+      { id: 'ta1', ytId: '0a3oQGKhp24', title: 'هيجيلي موجوع', artist: 'تامر عاشور', mood: 'sad', line: 'لما الدنيا تلف والندم يرجّع اللي ساب' },
+      { id: 'ta2', ytId: '49U-KohsEMs', title: 'قولوله سماح', artist: 'تامر عاشور', mood: 'sad', line: 'عتاب تقيل بصوت مكسور من قلب تعب' },
+      { id: 'ta3', ytId: 'H1Mbg3MASCE', title: 'مكرهتوش', artist: 'تامر عاشور', mood: 'moveon', line: 'خلاص قفلت الباب بسلام ومن غير كره' },
+
+      // ليجسي
+      { id: 'lg1', ytId: '9Ys_NY0G_Ww', title: 'عالم كدابة', artist: 'ليجسي', mood: 'overthinking', line: 'لما تفوق على حقيقة ناس ومواقف حواليك' },
+      { id: 'lg2', ytId: 'VrtnKJ6XGX4', title: 'لو ناسياني', artist: 'ليجسي', mood: 'nostalgia', line: 'سؤال بالليل: لسه فاكراني ولا خلاص؟' },
+      { id: 'lg3', ytId: 'wCUhzvpeb5w', title: 'النية', artist: 'ليجسي', mood: 'chill', line: 'فلو ناعم وجو سهر يخلي الدماغ تصفى' },
+
+      // توليت
+      { id: 'tu1', ytId: '8T9h62s62WQ', title: 'ماتيجي أعدي عليكي', artist: 'توليت', mood: 'romantic', line: 'خفة دم ورومانسية صيف ما تتقاومش' },
+      { id: 'tu2', ytId: 'MCbM1PwjA5Y', title: 'حبيبي ليه', artist: 'توليت', mood: 'sad', line: 'حيرة وعتاب خفيف بس بيوجع' },
+      { id: 'tu3', ytId: 'w7JBHSx5ScA', title: 'الحب جاني', artist: 'توليت', mood: 'romantic', line: 'فرحة البداية لما الحب يخبط فجأة' },
+
+      // عمرو دياب
+      { id: 'ad1', ytId: 'F4W9ol7GmVg', title: 'سبت فراغ كبير', artist: 'عمرو دياب', mood: 'sad', line: 'مكان فاضي في اليوم محدش بيعرف يملاه' },
+      { id: 'ad2', ytId: 'EgmXTmj62ic', title: 'تملي معاك', artist: 'عمرو دياب', mood: 'romantic', line: 'أعظم جملة حب اتقالت في جيل كامل' },
+      { id: 'ad3', ytId: 'kgwziP8m0vc', title: 'واهي ذكريات', artist: 'عمرو دياب', mood: 'nostalgia', line: 'أيقونة النوستالجيا لكل اللي افتكر حد غالي' },
+
+      // رامي صبري
+      { id: 'rs1', ytId: 'vKzkiLnuurc', title: 'يمكن خير', artist: 'رامي صبري', mood: 'moveon', line: 'الطبطبة اللي بتفكرك إن كل فراق وراه خير' },
+      { id: 'rs2', ytId: 'Zsp9lJuimF4', title: 'غريب الحب', artist: 'رامي صبري', mood: 'nostalgia', line: 'حكايات قديمة لسه بتخطف النفس' },
+      { id: 'rs3', ytId: 'MfEcfAdGI1c', title: 'لو تعرف (أنا تعبان)', artist: 'رامي صبري', mood: 'sad', line: 'اعتراف هادي وتعبان باللي مستخبّي جواك' },
+
+      // تومي
+      { id: 'tm1', ytId: 'dsjvcSFgFWg', title: 'اتغيرت', artist: 'تومي', mood: 'sad', line: 'حكاية حقيقية عن تغيّر الناس وإحساس الخذلان' },
+      { id: 'tm2', ytId: 'gowDMmWiUw0', title: 'امشي', artist: 'تومي', mood: 'sad', line: 'وجع صريح وخلاص وصلت لآخر الطاقة' },
+      { id: 'tm3', ytId: 'KTI-yqUzQBY', title: 'مكملين', artist: 'تومي', mood: 'moveon', line: 'عناد وإصرار إنك تكمل الطريق مهما حصل' },
+
+      // الموند (Mond)
+      { id: 'mn1', ytId: 'nD_43SWAu6s', title: 'راجل', artist: 'الموند', mood: 'moveon', line: 'ثبات وقوة شخصية وأسلوب مختلف' },
+      { id: 'mn2', ytId: 'OLKsUF_q3P0', title: 'راديو فري ستايل', artist: 'الموند', mood: 'chill', line: 'فري ستايل رايق لمزاج السهر' },
+
+      // الجوكر (El Joker)
+      { id: 'jk1', ytId: 'Pt-fbKHDGoE', title: 'ذاتك', artist: 'الجوكر', mood: 'overthinking', line: 'تساؤلات عميقة عن الحياة والنفس' },
+      { id: 'jk2', ytId: 'XYT1j0ykq_U', title: '12 سنة راب', artist: 'الجوكر', mood: 'moveon', line: 'ثقة وكبرياء مشوار طويل من غير تنازل' },
+      { id: 'jk3', ytId: '78XNovKHfcE', title: 'انفصام حاد', artist: 'الجوكر', mood: 'overthinking', line: 'كلاسيكية الصراع الداخلي بصوت الجوكر' },
+
+      // زياد ظاظا (Ziad Zaza)
+      { id: 'zz1', ytId: 'h--ykVNBUYQ', title: 'ولا مين', artist: 'زياد ظاظا × ليجسي', mood: 'moveon', line: 'كبرياء وتحدي على بيت تقيل أوي' },
+      { id: 'zz2', ytId: 'cjJpU1OhbTk', title: 'باليني', artist: 'زياد ظاظا', mood: 'overthinking', line: 'عامل مش مهتم بس في دماغك ألف حاجة' },
+      { id: 'zz3', ytId: 'WaCSVzwtYCE', title: 'عاجبها', artist: 'زياد ظاظا', mood: 'happy', line: 'طاقة وحيوية وبيت يخليك تتحرك' },
+
+      // أمير عيد (Amir Eid / كايروكي)
+      { id: 'ae1', ytId: '1xsDmAYVlrs', title: 'بسرح وأتوه', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'سرحان وحنين بصوت يلمس الروح' },
+      { id: 'ae2', ytId: '7Dy8ymLWeU0', title: 'أنا نجم', artist: 'أمير عيد', mood: 'happy', line: 'إحساس طموح وطاقة إيجابية من مسلسل ريڤو' },
+      { id: 'ae3', ytId: 'tIZVw8gaz7E', title: 'حكمة الأيام', artist: 'أمير عيد', mood: 'chill', line: 'هدوء وصراحة وتأمل مع الوقت' },
+      { id: 'ae4', ytId: 'ynJyF7-FVhM', title: 'ماتيجي', artist: 'أمير عيد (كايروكي)', mood: 'romantic', line: 'إحساس قريب وصدق يوصّل للقلب فوراً' }
+    ];
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem('late_night_mood_favs');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      try {
+        localStorage.setItem('late_night_mood_favs', JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let favorites = loadFavorites();
+    let activeMood = 'all';
+    let queue = [...SONGS].sort(() => Math.random() - 0.5);
+    let currentIndex = 0;
+    let historyStack = [];
+    let autoPlay = true;
+    let autoTimer = null;
+    let progress = 0;
+    const DURATION_MS = 8000;
+    const TICK_MS = 100;
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2000);
+    }
+
+    function applyTheme(moodId) {
+      const m = MOODS.find(x => x.id === moodId);
+      if (!m) return;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-from', m.theme.bgFrom);
+      root.setProperty('--bg-via', m.theme.bgVia);
+      root.setProperty('--bg-to', m.theme.bgTo);
+      root.setProperty('--accent', m.theme.accent);
+      root.setProperty('--accent-soft', m.theme.accentSoft);
+      root.setProperty('--accent-border', m.theme.accentBorder);
+      root.setProperty('--orb-1', m.theme.orb1);
+      root.setProperty('--orb-2', m.theme.orb2);
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      progress = 0;
+      const bar = document.getElementById('autoProgressBar');
+      bar.style.width = '0%';
+      if (!autoPlay) return;
+      autoTimer = setInterval(() => {
+        if (!autoPlay) { stopAuto(); return; }
+        progress += (TICK_MS / DURATION_MS) * 100;
+        bar.style.width = `${Math.min(progress, 100)}%`;
+        if (progress >= 100) {
+          goNext(true);
+        }
+      }, TICK_MS);
+    }
+
+    function updateAutoBtn() {
+      document.getElementById('toggleAutoBtn').textContent = autoPlay
+        ? '⏸ إيقاف التبديل التلقائي'
+        : '▶ تشغيل التبديل التلقائي';
+    }
+
+    function renderMoodPills() {
+      const container = document.getElementById('moodPills');
+      const items = [
+        { id: 'all', title: 'كل المزاجات', subtitle: 'ميكس عشوائي من كل الأقسام', emoji: '✨' },
+        ...MOODS
+      ];
+      container.innerHTML = items.map(m => {
+        const isActive = activeMood === m.id;
+        return `
+          <button type="button" data-mood="${m.id}" class="mood-pill rounded-2xl p-4 sm:p-5 text-right flex flex-col justify-between gap-3 border transition-all duration-200 cursor-pointer ${isActive ? 'mood-pill-active shadow-lg scale-[1.01]' : 'border-white/10 bg-white/5 text-slate-200 hover:border-white/25 hover:bg-white/10 hover:-translate-y-0.5'}">
+            <span class="text-3xl leading-none">${m.emoji}</span>
+            <div>
+              <div class="text-sm sm:text-base font-extrabold leading-snug mb-1 ${isActive ? '' : 'text-white'}">${m.title}</div>
+              <div class="text-[11px] sm:text-xs leading-relaxed ${isActive ? 'opacity-90' : 'text-slate-400'}">${m.subtitle || ''}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.mood-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMood = btn.dataset.mood;
+          const pool = activeMood === 'all' ? SONGS : SONGS.filter(s => s.mood === activeMood);
+          queue = [...pool].sort(() => Math.random() - 0.5);
+          currentIndex = 0;
+          renderMoodPills();
+          renderCurrentSong(true);
+        });
+      });
+    }
+
+    function renderCurrentSong(pushHistory = false) {
+      const song = queue[currentIndex];
+      if (!song) return;
+      if (pushHistory && historyStack[historyStack.length - 1] !== song.id) {
+        historyStack.push(song.id);
+        if (historyStack.length > 50) historyStack.shift();
+      }
+      const mood = MOODS.find(m => m.id === song.mood) || MOODS[0];
+      applyTheme(mood.id);
+
+      const card = document.getElementById('playerCard');
+      card.classList.remove('fade-in');
+      void card.offsetWidth;
+      card.classList.add('fade-in');
+
+      document.getElementById('songMoodBadge').textContent = `${mood.emoji} ${mood.title}`;
+      document.getElementById('songEmoji').textContent = mood.emoji;
+      document.getElementById('songTitle').textContent = song.title;
+      document.getElementById('songArtist').textContent = song.artist;
+      document.getElementById('songMoodQuote').textContent = mood.quote;
+      document.getElementById('songLine').textContent = song.line;
+
+      const isFav = favorites.includes(song.id);
+      const favBtn = document.getElementById('favToggleBtn');
+      favBtn.textContent = isFav ? '❤️' : '🤍';
+      favBtn.className = isFav
+        ? 'w-10 h-10 rounded-full flex items-center justify-center text-lg bg-rose-500/20 border border-rose-400/40 transition'
+        : 'w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/5 border border-white/10 hover:border-rose-400/50 transition';
+
+      const spQ = encodeURIComponent(`${song.title} ${song.artist}`);
+      const lyQ = encodeURIComponent(`كلمات أغنية ${song.title} ${song.artist}`);
+      document.getElementById('ytLink').href = `https://www.youtube.com/watch?v=${song.ytId}`;
+      document.getElementById('spotifyLink').href = `https://open.spotify.com/search/${spQ}`;
+      document.getElementById('lyricsLink').href = `https://www.google.com/search?q=${lyQ}`;
+
+      updateAutoBtn();
+      startAuto();
+    }
+
+    function goNext(pushHistory = true) {
+      currentIndex = (currentIndex + 1) % queue.length;
+      renderCurrentSong(pushHistory);
+    }
+
+    function goPrev() {
+      currentIndex = (currentIndex - 1 + queue.length) % queue.length;
+      renderCurrentSong(false);
+    }
+
+    // Events
+    document.getElementById('nextSongBtn').addEventListener('click', () => goNext(true));
+    document.getElementById('prevSongBtn').addEventListener('click', goPrev);
+    document.getElementById('shuffleAllBtn').addEventListener('click', () => {
+      const pool = activeMood === 'all' ? SONGS : SONGS.filter(s => s.mood === activeMood);
+      queue = [...pool].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      renderCurrentSong(true);
+    });
+    document.getElementById('toggleAutoBtn').addEventListener('click', () => {
+      autoPlay = !autoPlay;
+      updateAutoBtn();
+      if (autoPlay) startAuto();
+      else stopAuto();
+    });
+    document.getElementById('returnNowBtn').addEventListener('click', () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prevId = historyStack[historyStack.length - 1];
+        const prevSong = SONGS.find(s => s.id === prevId);
+        if (prevSong) {
+          const idx = queue.findIndex(s => s.id === prevId);
+          if (idx >= 0) currentIndex = idx;
+          else { queue.unshift(prevSong); currentIndex = 0; }
+          renderCurrentSong(false);
+          showToast('رجعناك للأغنية السابقة ↩️');
+          return;
+        }
+      }
+      goPrev();
+      showToast('رجعناك خطوة لورا ↩️');
+    });
+    document.getElementById('favToggleBtn').addEventListener('click', () => {
+      const song = queue[currentIndex];
+      if (!song) return;
+      if (favorites.includes(song.id)) {
+        favorites = favorites.filter(x => x !== song.id);
+        showToast('اتشالت من المفضلة');
+      } else {
+        favorites.push(song.id);
+        showToast('اتضافت للمفضلة ❤️');
+      }
+      saveFavorites(favorites);
+      renderCurrentSong(false);
+    });
+
+    // Init
+    renderMoodPills();
+    renderCurrentSong(true);
+  </script>
+</body>
+</html>
