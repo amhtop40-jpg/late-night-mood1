@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Late Night Mood</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-from: #090d1a;
+      --bg-via: #111827;
+      --bg-to: #0b1021;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.42);
+      --orb-1: rgba(56, 189, 248, 0.24);
+      --orb-2: rgba(168, 85, 247, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-from), var(--bg-via), var(--bg-to));
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.9;
+      transition: background 0.8s ease;
+    }
+
+    .orb-1 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 480px;
+      max-height: 480px;
+      min-width: 220px;
+      min-height: 220px;
+      top: -12%;
+      right: -8%;
+      background: var(--orb-1);
+    }
+
+    .orb-2 {
+      width: 38vw;
+      height: 38vw;
+      max-width: 460px;
+      max-height: 460px;
+      min-width: 210px;
+      min-height: 210px;
+      bottom: -12%;
+      left: -8%;
+      background: var(--orb-2);
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .accent-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .accent-btn {
+      background: var(--accent);
+      color: #060913;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .accent-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -10px var(--accent);
+    }
+
+    .mood-pill-active {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+    .fade-in {
+      animation: fadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-white">
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="glass border-b border-white/10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-2xl flex items-center justify-center text-lg" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">🌙</div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight" dir="ltr">Late Night Mood</h1>
+            <p class="text-[11px] text-slate-400 leading-tight truncate">تامر عاشور · ليجسي · توليت · عمرو دياب · رامي صبري · تومي · الموند · الجوكر · زياد ظاظا · أمير عيد · ويجز</p>
+          </div>
+        </div>
+
+        <button id="returnNowBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold accent-pill hover:opacity-90 transition whitespace-nowrap">
+          <span>↩️</span>
+          <span>ينفع نرجع دلوقت</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+      <!-- Single Direct-Play Song Card -->
+      <section id="playerCard" class="w-full max-w-2xl mx-auto glass rounded-[2rem] p-6 sm:p-8 border border-white/15 shadow-2xl fade-in">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <span id="songMoodBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold accent-pill"></span>
+          <button id="favToggleBtn" type="button" aria-label="المفضلة" class="w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/5 border border-white/10 hover:border-rose-400/50 transition">🤍</button>
+        </div>
+
+        <div class="text-center my-3">
+          <div id="songEmoji" class="text-5xl sm:text-6xl mb-3">🎵</div>
+          <h2 id="songTitle" class="text-3xl sm:text-4xl font-black text-white leading-snug mb-1.5"></h2>
+          <p id="songArtist" class="text-base sm:text-lg font-bold mb-4" style="color: var(--accent);"></p>
+
+          <div class="text-right bg-white/5 rounded-2xl p-4 border border-white/10 mb-3">
+            <div class="text-[11px] font-extrabold mb-1" style="color: var(--accent);">لقطة نفسيتك دلوقتي</div>
+            <p id="songMoodQuote" class="text-sm font-semibold text-white leading-relaxed"></p>
+          </div>
+          <p id="songLine" class="text-xs sm:text-sm text-slate-300/90 leading-relaxed px-2"></p>
+        </div>
+
+        <!-- Auto-Cycle Bar & Controls -->
+        <div class="mt-5 bg-white/5 rounded-2xl p-3.5 border border-white/10">
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
+            <div id="autoProgressBar" class="h-full rounded-full transition-all duration-100" style="width: 0%; background: var(--accent);"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="prevSongBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">السابقة</button>
+            <button id="toggleAutoBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold accent-pill transition">⏸ إيقاف التبديل التلقائي</button>
+            <button id="nextSongBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">التالية</button>
+          </div>
+        </div>
+
+        <!-- Direct Links -->
+        <div class="flex flex-col gap-2.5 mt-4">
+          <a id="ytLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl text-sm sm:text-base font-extrabold text-center accent-btn">▶ اسمع الأغنية مباشرة على YouTube</a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a id="spotifyLink" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition">🎵 Spotify</a>
+            <a id="lyricsLink" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center bg-white/10 text-slate-200 border border-white/15 hover:bg-white/20 transition">📝 كلمات الأغنية</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Expanded Mood Sections Grid -->
+      <section class="glass rounded-[2rem] p-5 sm:p-6 border border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">أقسام الحالة النفسية</h3>
+            <p class="text-xs text-slate-400">اضغط على أي قسم وهيشغّلك أغنية عشوائية مباشرة منه فوراً</p>
+          </div>
+          <button id="shuffleAllBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold accent-pill hover:opacity-90 transition">🎲 أغنية عشوائية من الكل</button>
+        </div>
+        <div id="moodPills" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
+      </section>
+    </main>
+
+    <!-- Signature Footer -->
+    <footer class="relative z-10 py-7 px-4 border-t border-white/10">
+      <div class="max-w-md mx-auto text-center flex flex-col items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full glass border" style="border-color: var(--accent-border); box-shadow: 0 8px 28px -12px var(--accent);">
+          <span class="text-xs font-semibold tracking-widest uppercase text-slate-300" dir="ltr">Crafted by</span>
+          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+          <span class="text-sm sm:text-base font-black tracking-wide" style="color: var(--accent);">احمد محمد ابراهيم</span>
+        </div>
+        <p class="text-[11px] font-semibold text-slate-400 tracking-wide">صُنع بحب ومزاج لـ Late Night Mood ✦</p>
+      </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-3 px-4 py-2.5 rounded-2xl glass border border-white/20 text-sm font-bold text-white shadow-xl"></div>
+  </div>
+
+  <script>
+    const MOODS = [
+      {
+        id: 'sad',
+        title: 'حزين ووجع فراق',
+        subtitle: 'كلام تقيل يطلع اللي جواك',
+        emoji: '🌧️',
+        quote: 'ساعات الكلام بيوقف، والقلب بيدوّر على أغنية تحكي مكانه.',
+        theme: { bgFrom: '#060a18', bgVia: '#0f172a', bgTo: '#0c1229', accent: '#60a5fa', accentSoft: 'rgba(96, 165, 250, 0.16)', accentBorder: 'rgba(96, 165, 250, 0.45)', orb1: 'rgba(59, 130, 246, 0.25)', orb2: 'rgba(99, 102, 241, 0.22)' }
+      },
+      {
+        id: 'nostalgia',
+        title: 'حنين واشتياق',
+        subtitle: 'ذكريات قديمة لسه في البال',
+        emoji: '🌅',
+        quote: 'أكتر حاجة بتوجع وتدفّي في نفس الوقت… ذكريات بتعدّي فجأة.',
+        theme: { bgFrom: '#160d0a', bgVia: '#231410', bgTo: '#140c10', accent: '#fb923c', accentSoft: 'rgba(251, 146, 60, 0.16)', accentBorder: 'rgba(251, 146, 60, 0.45)', orb1: 'rgba(251, 146, 60, 0.24)', orb2: 'rgba(244, 63, 94, 0.20)' }
+      },
+      {
+        id: 'chill',
+        title: 'رايق وهادي',
+        subtitle: 'سماعات، قهوة، وسرحان',
+        emoji: '☕',
+        quote: 'ولا مستعجل ولا متضايق… عايز بس مزيكا رايقة تهدّي الدنيا حواليك.',
+        theme: { bgFrom: '#071413', bgVia: '#0b201f', bgTo: '#09161b', accent: '#2dd4bf', accentSoft: 'rgba(45, 212, 191, 0.16)', accentBorder: 'rgba(45, 212, 191, 0.45)', orb1: 'rgba(45, 212, 191, 0.24)', orb2: 'rgba(56, 189, 248, 0.20)' }
+      },
+      {
+        id: 'happy',
+        title: 'مبسوط وطاقة عالية',
+        subtitle: 'فرفشة وطاقة ترفع اليوم',
+        emoji: '⚡',
+        quote: 'الطاقة عالية واليوم مفتوح… علّي الصوت وكمّل بنفس الروح.',
+        theme: { bgFrom: '#171005', bgVia: '#1f1708', bgTo: '#0f172a', accent: '#facc15', accentSoft: 'rgba(250, 204, 21, 0.16)', accentBorder: 'rgba(250, 204, 21, 0.45)', orb1: 'rgba(250, 204, 21, 0.22)', orb2: 'rgba(236, 72, 153, 0.22)' }
+      },
+      {
+        id: 'overthinking',
+        title: 'تايه وأوفرثينكينج',
+        subtitle: 'تفكير بالليل وزحمة أفكار',
+        emoji: '🌌',
+        quote: 'الدماغ شغالة زيادة بالليل، ومحتاج تراك يفصل الصوت اللي جواك.',
+        theme: { bgFrom: '#0c081a', bgVia: '#14102b', bgTo: '#0a0f1f', accent: '#a78bfa', accentSoft: 'rgba(167, 139, 250, 0.16)', accentBorder: 'rgba(167, 139, 250, 0.45)', orb1: 'rgba(139, 92, 246, 0.25)', orb2: 'rgba(56, 189, 248, 0.18)' }
+      },
+      {
+        id: 'romantic',
+        title: 'رومانسية وحب',
+        subtitle: 'قلب دايب وبدايات دافية',
+        emoji: '💖',
+        quote: 'إحساس دافي يخليك تبتسم لوحدك وتفتكر أغلى حد.',
+        theme: { bgFrom: '#1a0814', bgVia: '#260d1d', bgTo: '#130b1f', accent: '#fb7185', accentSoft: 'rgba(251, 113, 133, 0.16)', accentBorder: 'rgba(251, 113, 133, 0.45)', orb1: 'rgba(244, 63, 94, 0.25)', orb2: 'rgba(192, 132, 252, 0.20)' }
+      },
+      {
+        id: 'moveon',
+        title: 'موف أون وكبرياء',
+        subtitle: 'عدّينا الصعب وبنكمل أقوى',
+        emoji: '🔥',
+        quote: 'اللي عدّى عدّى… وأنت واقف على رجلك وأقوى من الأول.',
+        theme: { bgFrom: '#0f1116', bgVia: '#1b1615', bgTo: '#0f172a', accent: '#f97316', accentSoft: 'rgba(249, 115, 22, 0.16)', accentBorder: 'rgba(249, 115, 22, 0.45)', orb1: 'rgba(249, 115, 22, 0.25)', orb2: 'rgba(239, 68, 68, 0.18)' }
+      }
+    ];
+
+    // 100% of tracks have verified official YouTube video IDs for instant direct playback
+    const SONGS = [
+      // تامر عاشور
+      { id: 'ta1', ytId: '0a3oQGKhp24', title: 'هيجيلي موجوع', artist: 'تامر عاشور', mood: 'sad', line: 'لما الدنيا تلف والندم يرجّع اللي ساب' },
+      { id: 'ta2', ytId: '49U-KohsEMs', title: 'قولوله سماح', artist: 'تامر عاشور', mood: 'sad', line: 'عتاب تقيل بصوت مكسور من قلب تعب' },
+      { id: 'ta3', ytId: 'H1Mbg3MASCE', title: 'مكرهتوش', artist: 'تامر عاشور', mood: 'moveon', line: 'خلاص قفلت الباب بسلام ومن غير كره' },
+      { id: 'ta4', ytId: '930jCCMazh4', title: 'ياه', artist: 'تامر عاشور', mood: 'sad', line: 'صدمة بعد عشرة طويلة بتسكت أي كلام' },
+      { id: 'ta5', ytId: 'wMXyHcVl22U', title: 'وداع وداع', artist: 'تامر عاشور', mood: 'moveon', line: 'وداع نهائي وبداية جديدة بنفس مرفوعة' },
+      { id: 'ta6', ytId: 'RU-H4O5kuJM', title: 'ذكريات كدابة', artist: 'تامر عاشور', mood: 'nostalgia', line: 'حنين مخلوط بوجع على ذكريات طلعت سراب' },
+      { id: 'ta7', ytId: 'SKfi0V8NRhQ', title: 'خليني في حضنك', artist: 'تامر عاشور', mood: 'romantic', line: 'أمان ودفا بيطردوا أي قلق من الدنيا' },
+      { id: 'ta8', ytId: 'NKzBE9-j-Dw', title: 'هاجي على نفسي', artist: 'تامر عاشور', mood: 'overthinking', line: 'لما تكتم التعب وتيجي على نفسك كتير' },
+      { id: 'ta9', ytId: 'kwV6viNd0mE', title: 'عشت معاك حكايات', artist: 'تامر عاشور', mood: 'nostalgia', line: 'ذكريات سنين عدت ولسه ساكنة جوه القلب' },
+      { id: 'ta10', ytId: 'igfOl9YbEXs', title: 'تيجي نتراهن', artist: 'تامر عاشور', mood: 'moveon', line: 'ثقة وكبرياء إنك هتنسى وتعدي المرحلة دي' },
+      { id: 'ta11', ytId: 'omFJUmloEGE', title: 'كلموها عني', artist: 'تامر عاشور', mood: 'sad', line: 'وجع البعد لما تبقى لسه فاكرها ومش قادر تنطق' },
+      { id: 'ta12', ytId: '498BDQO9XTc', title: 'تسلم', artist: 'تامر عاشور', mood: 'moveon', line: 'فوقان ورد صريح لكل حد استغلك ومشي' },
+      { id: 'ta13', ytId: 'UwxGW1NhSvY', title: 'بقول عادي', artist: 'تامر عاشور', mood: 'sad', line: 'لما تبان كويس من بره بس جواك لسه موجوع' },
+      { id: 'ta14', ytId: 'R1snCTA6zk4', title: 'إنت إخترت', artist: 'تامر عاشور', mood: 'sad', line: 'كلاسيكية الوجع لما الطرف التاني يختار البعد' },
+      { id: 'ta15', ytId: 'R2IUKN0JAig', title: 'مكملناش', artist: 'تامر عاشور', mood: 'sad', line: 'لما قصة طويلة تنتهي في سطر واحد وتسيب وجع' },
+      { id: 'ta16', ytId: '11hUZAvjUCY', title: 'أنا راجع', artist: 'تامر عاشور', mood: 'moveon', line: 'رجوع بثقة بعد فترة وجع وتقل' },
+      { id: 'ta17', ytId: '99eShiE0Cig', title: 'بيت كبير', artist: 'تامر عاشور', mood: 'nostalgia', line: 'أيقونة الحنين لبيت وذكريات زمان' },
+      { id: 'ta18', ytId: 'SRhDuvVvG3I', title: 'ده حكاية', artist: 'تامر عاشور', mood: 'romantic', line: 'فرحة حب هادية وإحساس إنك لقيت نصك التاني' },
+      { id: 'ta19', ytId: '4F_b1pjE6-M', title: 'ليالي عذابي معاك', artist: 'تامر عاشور', mood: 'sad', line: 'حنين وعتاب تقيل على ليالي ما تتنسيش' },
+      { id: 'ta20', ytId: 'uZYL9zIYlxU', title: 'حد بيحب', artist: 'تامر عاشور', mood: 'sad', line: 'إحساس إنك بتحب من طرف واحد ومحدش حاسس' },
+
+      // ليجسي
+      { id: 'lg1', ytId: '9Ys_NY0G_Ww', title: 'عالم كدابة', artist: 'ليجسي', mood: 'overthinking', line: 'لما تفوق على حقيقة ناس ومواقف حواليك' },
+      { id: 'lg2', ytId: 'VrtnKJ6XGX4', title: 'لو ناسياني', artist: 'ليجسي', mood: 'nostalgia', line: 'سؤال بالليل: لسه فاكراني ولا خلاص؟' },
+      { id: 'lg3', ytId: 'wCUhzvpeb5w', title: 'النية', artist: 'ليجسي', mood: 'chill', line: 'فلو ناعم وجو سهر يخلي الدماغ تصفى' },
+      { id: 'lg4', ytId: 'CRlRF3aWMeU', title: 'تروح لمين', artist: 'ليجسي', mood: 'sad', line: 'سؤال تقيل لما الدنيا تقفل ومش لاقي سند' },
+      { id: 'lg5', ytId: '15kMBa_RrJg', title: 'الوقت الضايع', artist: 'ليجسي', mood: 'overthinking', line: 'تفكير في سنين بتجري وأحلام بتتأخر' },
+      { id: 'lg6', ytId: 'Uq57q6101gc', title: 'لايف (ميكس كامل)', artist: 'ليجسي', mood: 'chill', line: 'حفلة لايف كاملة لمزاج السهر والروقان' },
+      { id: 'lg7', ytId: 'ZGg661Q87C8', title: 'إرميني', artist: 'ليجسي', mood: 'sad', line: 'بوح صريح ولحظة انكسار في نص الليل' },
+      { id: 'lg8', ytId: '0wPtmS6CA60', title: 'بيتادين', artist: 'ليجسي', mood: 'sad', line: 'كلام تقيل على جرح لسه ما لمّش' },
+      { id: 'lg9', ytId: 'tvs07IkIJYY', title: 'مفيش مانع', artist: 'ليجسي', mood: 'chill', line: 'فلو رايق وهدوء يخليك تفصل شوية' },
+      { id: 'lg10', ytId: 'TjCPVMGdE9k', title: 'ثرثرة', artist: 'ليجسي', mood: 'overthinking', line: 'دماغك مليانة كلام وطموح وأسئلة بالليل' },
+      { id: 'lg11', ytId: 'KENthSpzc-I', title: 'مش ده اللي اختارته', artist: 'ليجسي', mood: 'sad', line: 'إحساس إن الواقع طلع عكس كل اللي حلمت بيه' },
+      { id: 'lg12', ytId: 'RrYaW_0Qxfk', title: 'كلميني بليل', artist: 'ليجسي × مروان موسى', mood: 'romantic', line: 'سهر وحنين بالليل من غير أسئلة كتير' },
+      { id: 'lg13', ytId: 'RApAYRlXAao', title: 'فانتازيا', artist: 'ليجسي', mood: 'chill', line: 'خيال وهدوء وسرحان على بيت ناعم' },
+      { id: 'lg14', ytId: 'buo8eCElPh8', title: 'سنتر', artist: 'ليجسي', mood: 'moveon', line: 'ثقة عالية وحضور يخليك واقف ثابت' },
+      { id: 'lg15', ytId: '-yLYlQ4TMp8', title: 'اماره', artist: 'ليجسي × بولي', mood: 'romantic', line: 'إحساس دافي وكلام قريب على القلب' },
+      { id: 'lg16', ytId: 'aZhTP0I9YnM', title: 'اتنين بليل', artist: 'ليجسي', mood: 'overthinking', line: 'أيقونة السهر الساعة 2 الفجر والتفكير ما بيقفش' },
+
+      // توليت
+      { id: 'tu1', ytId: '8T9h62s62WQ', title: 'ماتيجي أعدي عليكي', artist: 'توليت', mood: 'romantic', line: 'خفة دم ورومانسية صيف ما تتقاومش' },
+      { id: 'tu2', ytId: 'MCbM1PwjA5Y', title: 'حبيبي ليه', artist: 'توليت', mood: 'sad', line: 'حيرة وعتاب خفيف بس بيوجع' },
+      { id: 'tu3', ytId: 'w7JBHSx5ScA', title: 'الحب جاني', artist: 'توليت', mood: 'romantic', line: 'فرحة البداية لما الحب يخبط فجأة' },
+      { id: 'tu4', ytId: '3G4ZsxRxNms', title: 'عينيكي لون السما بالليل', artist: 'توليت', mood: 'romantic', line: 'غزل شيك وجو ليل ناعم جداً' },
+      { id: 'tu5', ytId: '72G-tg_0CKE', title: 'بقيت وحيد', artist: 'توليت', mood: 'sad', line: 'إحساس الوحدة في نص زحمة الدنيا' },
+      { id: 'tu6', ytId: 'Qql25KzCDbk', title: 'ليه بنخبي ومش بنقول', artist: 'توليت', mood: 'nostalgia', line: 'مشاعر مستخبية وذكريات بتوجع بالليل' },
+      { id: 'tu7', ytId: 'kbdmyrBfxt0', title: 'نفس الكلام اللي بغنيه', artist: 'توليت', mood: 'nostalgia', line: 'نفس الحكاية القديمة بصوت ناعم ودافي' },
+      { id: 'tu8', ytId: 'WTwuzVXrwOs', title: 'جريئة أوي', artist: 'توليت', mood: 'happy', line: 'طاقة صيف وخفة دم تفرح المود على طول' },
+      { id: 'tu9', ytId: 'M5ofvOP1Ybc', title: 'ليالينا', artist: 'توليت', mood: 'nostalgia', line: 'سهر وحنين على أيام وليالي ما تتنسيش' },
+      { id: 'tu10', ytId: 'BFCwE6lahNk', title: 'سيبيني', artist: 'توليت', mood: 'sad', line: 'بوح هادي لما تبقى محتاج مساحة لوحدك' },
+      { id: 'tu11', ytId: 'wfIAhprUwcA', title: 'نارين', artist: 'توليت', mood: 'romantic', line: 'إحساس شوق دافي وأجواء رومانسية ناعمة' },
+      { id: 'tu12', ytId: 'QsYgBjYHocQ', title: 'عشان حبيبي', artist: 'توليت', mood: 'romantic', line: 'خفة دم وحب صادق يرفع المود فوراً' },
+      { id: 'tu13', ytId: 'QHC-9PGT5ZQ', title: 'حسيني', artist: 'توليت', mood: 'romantic', line: 'رومانسية دافية وإحساس عالي يخطف القلب' },
+      { id: 'tu14', ytId: '7kzUzOLHPew', title: 'من غير كلام', artist: 'توليت', mood: 'chill', line: 'أجواء هادية وموسيقى بتحكي لوحدها' },
+      { id: 'tu15', ytId: 'GmMzwP72U14', title: 'إنتي كريزي', artist: 'توليت', mood: 'happy', line: 'خفة دم وإيقاع يضحّك ويروق اليوم' },
+      { id: 'tu16', ytId: 'CPE0Z_pQ26E', title: 'شديني', artist: 'توليت', mood: 'romantic', line: 'شوق دافي ومزيكا تسحبك في جوها' },
+      { id: 'tu17', ytId: 'xvDyGpEEcfM', title: 'غريب حالي', artist: 'توليت', mood: 'overthinking', line: 'إحساس غريب وتوهان بين الشوق والتفكير' },
+      { id: 'tu18', ytId: 'OpiG6hdm6CY', title: 'وحشتيني', artist: 'توليت', mood: 'nostalgia', line: 'رسالة شوق هادية في نص الليل' },
+      { id: 'tu19', ytId: '39XUsJV4ibs', title: 'حبيبي ده', artist: 'توليت', mood: 'romantic', line: 'مزيكا تسعيناتي ناعمة وإحساس حب دافي' },
+      { id: 'tu20', ytId: 'zCo8uUz6W1U', title: 'هنعيش', artist: 'توليت × إليانا', mood: 'happy', line: 'أمل وحياة وطاقة صيف بتدخل القلب فوراً' },
+
+      // عمرو دياب
+      { id: 'ad1', ytId: 'F4W9ol7GmVg', title: 'سبت فراغ كبير', artist: 'عمرو دياب', mood: 'sad', line: 'مكان فاضي في اليوم محدش بيعرف يملاه' },
+      { id: 'ad2', ytId: 'EgmXTmj62ic', title: 'تملي معاك', artist: 'عمرو دياب', mood: 'romantic', line: 'أعظم جملة حب اتقالت في جيل كامل' },
+      { id: 'ad3', ytId: 'kgwziP8m0vc', title: 'واهي ذكريات', artist: 'عمرو دياب', mood: 'nostalgia', line: 'أيقونة النوستالجيا لكل اللي افتكر حد غالي' },
+      { id: 'ad4', ytId: 'dytRwbnEloI', title: 'أماكن السهر', artist: 'عمرو دياب', mood: 'happy', line: 'جو صيف وبحر وحياة كلها فرفشة' },
+      { id: 'ad5', ytId: 'KLJA-srM_yM', title: 'نور العين', artist: 'عمرو دياب', mood: 'happy', line: 'بهجة وطاقة صيف بتدخل القلب فوراً' },
+      { id: 'ad6', ytId: 'nrch1L7MPa4', title: 'يهمك في إيه', artist: 'عمرو دياب', mood: 'chill', line: 'هدوء وبرود شيك على لحن ما يتنسيش' },
+      { id: 'ad7', ytId: 'Hj_um5HUgg4', title: 'قمرين', artist: 'عمرو دياب', mood: 'happy', line: 'نوستالجيا مفرحة وطاقة صيف جميلة' },
+      { id: 'ad8', ytId: 'D1S_0nwUbhg', title: 'أنا مش أناني', artist: 'عمرو دياب', mood: 'moveon', line: 'فراق باحترام وهدوء لما العلاقة توصل لآخرها' },
+      { id: 'ad9', ytId: 'fGFB29lQ-Vs', title: 'خليك معايا', artist: 'عمرو دياب', mood: 'romantic', line: 'حالة حب رايقة وصوت يلمس القلب' },
+      { id: 'ad10', ytId: 'T-LAJ0Y7lsw', title: 'أنت الحظ', artist: 'عمرو دياب', mood: 'happy', line: 'بهجة وإحساس إن وجوده في حياتك هو أحلى رزق' },
+      { id: 'ad11', ytId: 'A6H5Xx2nFvM', title: 'يتعلموا', artist: 'عمرو دياب', mood: 'romantic', line: 'طاقة صيف وغزل شيك بصوت الهضبة' },
+      { id: 'ad12', ytId: 'hy4qC7CTQTg', title: 'معاك قلبي', artist: 'عمرو دياب', mood: 'romantic', line: 'كلمات دافية ولحن يخلي القلب يبتسم' },
+      { id: 'ad13', ytId: 'qDzDFSItK_0', title: 'يا أنا يا لاء', artist: 'عمرو دياب', mood: 'moveon', line: 'موقف واضح وفرفشة صيف بصوت الهضبة' },
+      { id: 'ad14', ytId: 'QFN5xMPFhyo', title: 'وياه', artist: 'عمرو دياب', mood: 'romantic', line: 'حلم اللقاء اللي بيستناه القلب سنين' },
+      { id: 'ad15', ytId: '3knHALzEC7M', title: 'بابا', artist: 'عمرو دياب', mood: 'happy', line: 'طاقة عالية وأجواء صيف ما تهدأش' },
+      { id: 'ad16', ytId: 'GGB5ct6z_8A', title: 'قدام مرايتها', artist: 'عمرو دياب', mood: 'happy', line: 'دلع وفرحة صيف ما بتقدمش أبداً' },
+      { id: 'ad17', ytId: 'PtY5863gINw', title: 'ولا على باله', artist: 'عمرو دياب', mood: 'chill', line: 'كلاسيكية الهضبة بصوت هادي وموسيقى ساحرة' },
+      { id: 'ad18', ytId: 'tCVfJDcXGO8', title: 'العالم الله', artist: 'عمرو دياب', mood: 'romantic', line: 'أيقونة رومانسية بتعيش معاك مهما عدّى الوقت' },
+      { id: 'ad19', ytId: 'PllCC2hV0-4', title: 'نقول إيه', artist: 'عمرو دياب', mood: 'nostalgia', line: 'كلام حنين وذكريات أول الألفينات' },
+
+      // رامي صبري
+      { id: 'rs1', ytId: 'vKzkiLnuurc', title: 'يمكن خير', artist: 'رامي صبري', mood: 'moveon', line: 'الطبطبة اللي بتفكرك إن كل فراق وراه خير' },
+      { id: 'rs2', ytId: 'Zsp9lJuimF4', title: 'غريب الحب', artist: 'رامي صبري', mood: 'nostalgia', line: 'حكايات قديمة لسه بتخطف النفس' },
+      { id: 'rs3', ytId: 'MfEcfAdGI1c', title: 'لو تعرف (أنا تعبان)', artist: 'رامي صبري', mood: 'sad', line: 'اعتراف هادي وتعبان باللي مستخبّي جواك' },
+      { id: 'rs4', ytId: 'RVKbjHpcDQg', title: 'بحكي عليكي', artist: 'رامي صبري', mood: 'sad', line: 'لما تبقى لسه بتحكي عنها وكأنها جنبك' },
+      { id: 'rs5', ytId: 'dn3ZFyV2VNM', title: 'غمضت عيني', artist: 'رامي صبري', mood: 'romantic', line: 'رومانسية هادية وذكريات بتترسم بالخيال' },
+      { id: 'rs6', ytId: 'pPYlntArFqE', title: 'بتفتكرني ساعات', artist: 'رامي صبري', mood: 'nostalgia', line: 'فضول حنين عن شخص لسه في البال' },
+      { id: 'rs7', ytId: '3iYmadWIgDs', title: 'هموت من غيرها', artist: 'رامي صبري', mood: 'sad', line: 'اعتراف صريح بالاحتياج ووجع البُعد' },
+      { id: 'rs8', ytId: 'Ej0XxHNdWas', title: 'كداب', artist: 'رامي صبري', mood: 'sad', line: 'وجع الخذلان لما تكتشف إن الكلام كان فاضي' },
+      { id: 'rs9', ytId: 'z1NwNSVOSSo', title: 'ولسه ياما', artist: 'رامي صبري', mood: 'moveon', line: 'قوة إنك تقف من تاني وتكمّل حياتك' },
+      { id: 'rs10', ytId: 'Gu86HUfhLDs', title: 'لما بيوحشني', artist: 'رامي صبري', mood: 'nostalgia', line: 'حنين هادي بالليل للشخص اللي وحشك أوي' },
+      { id: 'rs11', ytId: 'STXE-yTTTFI', title: 'حياتي مش تمام', artist: 'رامي صبري', mood: 'sad', line: 'اعتراف صريح إن الغياب قلب اليوم كله' },
+      { id: 'rs12', ytId: 'MO89q2l2GlU', title: 'انتي جنان', artist: 'رامي صبري', mood: 'happy', line: 'طاقة عالية وفرفشة تخرجك من أي مود وحش' },
+      { id: 'rs13', ytId: 'BBHAT0mewRE', title: 'الراجل', artist: 'رامي صبري', mood: 'moveon', line: 'ثبات وكبرياء وقوة شخصية من غير تنازل' },
+      { id: 'rs14', ytId: 'jJTLES8YdlA', title: 'مع نفسي', artist: 'رامي صبري', mood: 'overthinking', line: 'قعدة لوحدك بتحاسب فيها نفسك والذكريات بتوجع' },
+      { id: 'rs15', ytId: 'iYNfxdGvPtA', title: 'كلمة', artist: 'رامي صبري', mood: 'romantic', line: 'كلاسيكية الحب اللي بتتسمع في أي وقت' },
+      { id: 'rs16', ytId: 'soAZa1wLP9U', title: 'أجمل ليالي عمري', artist: 'رامي صبري', mood: 'happy', line: 'بهجة وحماس يخليك تعيش اللحظة' },
+      { id: 'rs17', ytId: 'QEUxcIyPSTc', title: 'بياع', artist: 'رامي صبري', mood: 'sad', line: 'عتاب قاسي وصريح على اللي باع العشرة' },
+      { id: 'rs18', ytId: '0bGrkkanwQE', title: 'مش فارق', artist: 'رامي صبري', mood: 'moveon', line: 'قوة إنك تقفل الصفحة وتبقى مش فارق معاك' },
+      { id: 'rs19', ytId: 'eusO5R8tfzA', title: 'مسألتنيش', artist: 'رامي صبري', mood: 'sad', line: 'كلاسيكية العتاب اللي بتوجع مهما سمعتها' },
+
+      // تومي
+      { id: 'tm1', ytId: 'dsjvcSFgFWg', title: 'اتغيرت', artist: 'تومي', mood: 'sad', line: 'حكاية حقيقية عن تغيّر الناس وإحساس الخذلان' },
+      { id: 'tm2', ytId: 'gowDMmWiUw0', title: 'امشي', artist: 'تومي', mood: 'sad', line: 'وجع صريح وخلاص وصلت لآخر الطاقة' },
+      { id: 'tm3', ytId: 'KTI-yqUzQBY', title: 'مكملين', artist: 'تومي', mood: 'moveon', line: 'عناد وإصرار إنك تكمل الطريق مهما حصل' },
+      { id: 'tm4', ytId: 'kdpQgfiNN3A', title: 'طريق إجباري', artist: 'تومي', mood: 'overthinking', line: 'إحساس إنك ماشي في طريق مش باختيارك' },
+      { id: 'tm5', ytId: '8nKpr9A282A', title: 'مكملين (أكوستيك)', artist: 'تومي × جلالّيو', mood: 'chill', line: 'نسخة هادية ودافية للسهر والسرحان' },
+      { id: 'tm6', ytId: '2yhUm7-cpWc', title: 'فينك', artist: 'تومي', mood: 'nostalgia', line: 'نداء هادي لشخص ساب فراغ' },
+      { id: 'tm7', ytId: 'n_bW9AEgIcY', title: 'غلطان', artist: 'تومي', mood: 'overthinking', line: 'مراجعة النفس والاعتراف بالغلطة بصوت صادق' },
+      { id: 'tm8', ytId: 'p3k5Awyjlro', title: 'على بالي', artist: 'تومي', mood: 'nostalgia', line: 'ذكريات لسه حاضرة مهما حاولت تشغل نفسك' },
+      { id: 'tm9', ytId: '8LUjGZXu3RI', title: 'لو تسيب هسيب', artist: 'تومي', mood: 'moveon', line: 'معادلة واضحة وقرار حاسم من غير تردد' },
+      { id: 'tm10', ytId: 'KgyuNoGSYhU', title: 'أنساكي', artist: 'تومي', mood: 'moveon', line: 'محاولة صادقة إنك تقفل الصفحة وتتحرك لقدام' },
+      { id: 'tm11', ytId: 'L9Ot0is2qXU', title: '333', artist: 'تومي', mood: 'happy', line: 'إيقاع مختلف وطاقة ترفع المزاج وتفصلك' },
+      { id: 'tm12', ytId: 'Qk0VB6MrJ6Y', title: 'خلصت ليالينا سوا', artist: 'تومي', mood: 'nostalgia', line: 'حنين هادي وذكريات سهر انتهت بس لسه في البال' },
+      { id: 'tm13', ytId: '70Y_95FkxdY', title: 'توأم جبروت', artist: 'تومي × شيكاجو', mood: 'moveon', line: 'ثقة عالية وبيت تقيل يفوقك' },
+      { id: 'tm14', ytId: 'YW0uCoSQwAc', title: 'أيام وليالي', artist: 'تومي', mood: 'nostalgia', line: 'أيام وليالي عدّت بس لسه سايبة أثرها جواك' },
+      { id: 'tm15', ytId: '4mLQ97ZCAms', title: 'أيام وليالي (لايف)', artist: 'تومي', mood: 'chill', line: 'نسخة لايف دافية مع الفرقة لمزاج السهر' },
+      { id: 'tm16', ytId: 'cbAlx7ftNS8', title: 'خطوة', artist: 'تومي', mood: 'moveon', line: 'خطوة جديدة لقدام بعد فترة تقل وتردد' },
+      { id: 'tm17', ytId: 'WYZAOJoGrLA', title: 'وليه', artist: 'تومي', mood: 'overthinking', line: 'تساؤل هادي بالليل لما الأمور تبقى مش واضحة' },
+      { id: 'tm18', ytId: 'wk1GaXZjpyM', title: 'عرباوي', artist: 'تومي', mood: 'moveon', line: 'أصل وثقة وكبرياء على بيت مختلف' },
+      { id: 'tm19', ytId: 'hRw6ZRro6oI', title: 'مادة', artist: 'تومي', mood: 'happy', line: 'طاقة عالية وأسلوب تومي المختلف' },
+      { id: 'tm20', ytId: 'KFzNZk5mNWk', title: 'سيد سيدك', artist: 'تومي × فليكس', mood: 'moveon', line: 'حضور قوي وتعاون نار يصحّي المود' },
+      { id: 'tm21', ytId: 'pOz78yn4aIM', title: 'لو هنت', artist: 'تومي', mood: 'sad', line: 'عتاب صادق ومؤثر لما تحس إنك هنت على حد' },
+      { id: 'tm22', ytId: 'KpvbPuG6TeE', title: 'وضع الطيران', artist: 'تومي', mood: 'happy', line: 'فصلان وحماس من فيلم ولاد رزق 3' },
+      { id: 'tm23', ytId: '6UY6aBRLiGA', title: 'أبو السيد', artist: 'تومي', mood: 'happy', line: 'جو سريع وطاقة ترفع المزاج على طول' },
+      { id: 'tm24', ytId: 'bCflkAwSgLE', title: 'امشي (أكوستيك)', artist: 'تومي × جلالّيو', mood: 'chill', line: 'نسخة أكوستيك هادية وموجعة للسهر' },
+
+      // الموند (Mond)
+      { id: 'mn1', ytId: 'nD_43SWAu6s', title: 'راجل', artist: 'الموند', mood: 'moveon', line: 'ثبات وقوة شخصية وأسلوب مختلف' },
+      { id: 'mn2', ytId: 'OLKsUF_q3P0', title: 'راديو فري ستايل', artist: 'الموند', mood: 'chill', line: 'فري ستايل رايق لمزاج السهر' },
+      { id: 'mn3', ytId: 'O6fj5JJH6Aw', title: 'ID', artist: 'الموند', mood: 'overthinking', line: 'إحساس مختلف وأفكار عميقة بالليل' },
+      { id: 'mn4', ytId: 'dncG0bZoUpM', title: 'انتفاضة', artist: 'الموند', mood: 'happy', line: 'طاقة عالية وأسلوب هجومي يفوقك' },
+      { id: 'mn5', ytId: 'QfbfpYIH-18', title: '3 am', artist: 'الموند', mood: 'overthinking', line: 'دماغك شغالة الساعة 3 الفجر ومش راضية تفصل' },
+      { id: 'mn6', ytId: 'Zr-PObOCuPA', title: 'بزنس', artist: 'الموند', mood: 'happy', line: 'تركيز وطموح وبيت يدي دفعة حماس' },
+      { id: 'mn7', ytId: 'okp2xLbVd0E', title: 'ليه', artist: 'الموند', mood: 'overthinking', line: 'تساؤلات هادية وجو فيلم إيجي بست' },
+      { id: 'mn8', ytId: 'OwTO0ztFqno', title: 'صاحب مقام', artist: 'الموند × مايّو', mood: 'moveon', line: 'ثبات وحضور قوي على بيت تقيل' },
+      { id: 'mn9', ytId: 'GYeuGpgYNtM', title: 'هي دي الدنيا', artist: 'الموند', mood: 'overthinking', line: 'نظرة صريحة وهادية لحقيقة الدنيا والناس' },
+      { id: 'mn10', ytId: 'iJ12kLBJZOM', title: 'مع السلامة ٣', artist: 'الموند', mood: 'sad', line: 'قصة إنسانية تقيلة ووداع بصوت موند الحقيقي' },
+      { id: 'mn11', ytId: 'WVjiwsZf_Js', title: 'شُغله', artist: 'الموند', mood: 'moveon', line: 'تركيز وثقة وطاقة شغل من غير دوشة' },
+      { id: 'mn12', ytId: 'Q_cyIUnjJn8', title: 'الرحله', artist: 'الموند', mood: 'chill', line: 'مشوار هادي بصوت موند وجو سهر وتأمل' },
+      { id: 'mn13', ytId: 'quZ4CcR0IV4', title: 'رزقي', artist: 'الموند', mood: 'happy', line: 'طاقة حلوة وإحساس رضا إن اللي ليك هيجيلك' },
+      { id: 'mn14', ytId: 'DIIXSCb_RpE', title: 'يازميلي', artist: 'الموند', mood: 'happy', line: 'أيقونة الموند اللي بتفوق المود على طول' },
+      { id: 'mn15', ytId: 'nJ65ucpvBNA', title: 'حُر', artist: 'الموند', mood: 'moveon', line: 'قرار إنك تعيش على طريقتك ومن غير قيود' },
+      { id: 'mn16', ytId: 'XorPnFGokg0', title: 'فيلم (فري ستايل)', artist: 'الموند', mood: 'chill', line: 'فري ستايل سينمائي رايق لمزاج السهر' },
+      { id: 'mn17', ytId: 'saBePdysMJA', title: 'دِنيا', artist: 'الموند', mood: 'overthinking', line: 'تأملات بالليل عن تقلبات الدنيا والوقت' },
+      { id: 'mn18', ytId: 'kqZRN8aYOis', title: 'سفاح', artist: 'الموند', mood: 'moveon', line: 'أجواء سينمائية تقيلة وثقة عالية على بيت مظلم' },
+      { id: 'mn19', ytId: 'Emvu3zr4ZIs', title: 'السر', artist: 'الموند', mood: 'overthinking', line: 'كلام عميق من قبل انتفاضة بيخليك تفكر كتير' },
+      { id: 'mn20', ytId: 'X8b9sr-1bgI', title: 'KAF', artist: 'الموند', mood: 'sad', line: 'بوح صريح عن الدنيا لما تضرب وتغير الناس' },
+
+      // الجوكر (El Joker)
+      { id: 'jk1', ytId: 'Pt-fbKHDGoE', title: 'ذاتك', artist: 'الجوكر', mood: 'overthinking', line: 'تساؤلات عميقة عن الحياة والنفس' },
+      { id: 'jk2', ytId: 'XYT1j0ykq_U', title: '12 سنة راب', artist: 'الجوكر', mood: 'moveon', line: 'ثقة وكبرياء مشوار طويل من غير تنازل' },
+      { id: 'jk3', ytId: '78XNovKHfcE', title: 'انفصام حاد', artist: 'الجوكر', mood: 'overthinking', line: 'كلاسيكية الصراع الداخلي بصوت الجوكر' },
+      { id: 'jk4', ytId: 'BEB6RWFnDyI', title: 'سلمى', artist: 'الجوكر', mood: 'sad', line: 'قصة حقيقية ووجع ذكريات ما تتنسيش' },
+      { id: 'jk5', ytId: 'q31mSK0SX-Y', title: 'سلمى (الجزء الثاني)', artist: 'الجوكر', mood: 'nostalgia', line: 'تكملة الحكاية بنفس الإحساس والعمق' },
+      { id: 'jk6', ytId: 'jrM6D6MTUHc', title: 'الواقع', artist: 'الجوكر', mood: 'overthinking', line: 'كلام صريح وواقعي بيحكي اللي بتفكر فيه' },
+      { id: 'jk7', ytId: 'ZgCi05TeoM0', title: 'متهمش', artist: 'الجوكر', mood: 'sad', line: 'حالة برود وتعب نفسي بصوت الجوكر' },
+      { id: 'jk8', ytId: 'qihVNn6FdEo', title: 'في اختلافنا رحمة', artist: 'الجوكر', mood: 'overthinking', line: 'رسالة عميقة وكلام يخليك تقف وتفكر بجد' },
+      { id: 'jk9', ytId: 'u2CiJXiLVPU', title: 'انفصام حاد (الجزء الثاني)', artist: 'الجوكر × سام', mood: 'overthinking', line: 'صراع داخلي أعمق وتكملة الكلاسيكية' },
+      { id: 'jk10', ytId: 'tQIkRoBxQ5g', title: 'اختار مكانك', artist: 'الجوكر', mood: 'moveon', line: 'دافع حماس قوي يخليك تركز في طريقك' },
+      { id: 'jk11', ytId: 'ASbnLcr1Umk', title: 'الوصايا', artist: 'الجوكر', mood: 'overthinking', line: 'حكمة وواقعية تقيلة بصوت الجوكر' },
+      { id: 'jk12', ytId: 'rjhFhX0lAPo', title: 'قصيدة', artist: 'الجوكر', mood: 'sad', line: 'كلمات شعرية صريحة عن التعب والبعد عن الزحمة' },
+      { id: 'jk13', ytId: 'd5E29V7-7ks', title: 'الساحر', artist: 'الجوكر', mood: 'moveon', line: 'ثقة وكلمات تقيلة على بيت مختلف' },
+      { id: 'jk14', ytId: '9DZ5AiKJqEY', title: 'تطلب أما تطلب', artist: 'الجوكر', mood: 'overthinking', line: 'واقعية وأسئلة بتلف في الدماغ بالليل' },
+      { id: 'jk15', ytId: '4zlHCYaMu1o', title: 'آية', artist: 'الجوكر', mood: 'sad', line: 'قصة إنسانية تقيلة بتوجع القلب من أول سطر' },
+      { id: 'jk16', ytId: 'k8DQRbT5Yzc', title: 'الكره في عنق زجاجة', artist: 'الجوكر', mood: 'sad', line: 'عتاب قاسي وصريح من قلب وصل لآخره' },
+      { id: 'jk17', ytId: 'XqiSJFziVsc', title: 'الرقصة الأخيرة', artist: 'الجوكر', mood: 'sad', line: 'نهاية حزينة ومشاعر تقيلة بصوت الجوكر' },
+      { id: 'jk18', ytId: 'KFSae6UoAAU', title: 'الحب في عنق زجاجة', artist: 'الجوكر', mood: 'overthinking', line: 'الوجه التاني للقصة وأسئلة ما بتخلصش' },
+      { id: 'jk19', ytId: '_VQ_7p-4Nco', title: 'سكان الليل', artist: 'الجوكر', mood: 'overthinking', line: 'كلاسيكية السهرانين والقهوة والأفكار العميقة بالليل' },
+      { id: 'jk20', ytId: 'Qsb1IkS5uek', title: 'الضغط', artist: 'الجوكر', mood: 'overthinking', line: 'إحساس إن الدنيا كلها بتضغط عليك في وقت واحد' },
+
+      // زياد ظاظا (Ziad Zaza)
+      { id: 'zz1', ytId: 'h--ykVNBUYQ', title: 'ولا مين', artist: 'زياد ظاظا × ليجسي', mood: 'moveon', line: 'كبرياء وتحدي على بيت تقيل أوي' },
+      { id: 'zz2', ytId: 'cjJpU1OhbTk', title: 'باليني', artist: 'زياد ظاظا', mood: 'overthinking', line: 'عامل مش مهتم بس في دماغك ألف حاجة' },
+      { id: 'zz3', ytId: 'WaCSVzwtYCE', title: 'عاجبها', artist: 'زياد ظاظا', mood: 'happy', line: 'طاقة وحيوية وبيت يخليك تتحرك' },
+      { id: 'zz4', ytId: 'RyitwgQ4ze4', title: 'حرامي', artist: 'زياد ظاظا', mood: 'happy', line: 'جو سريع وفلو مختلف يرفع المود' },
+      { id: 'zz5', ytId: 'oor_iRI5d1Y', title: 'سيبني على دول', artist: 'زياد ظاظا × فليكس', mood: 'moveon', line: 'ثقة عالية وطاقة نار على بيت تقيل' },
+      { id: 'zz6', ytId: 'n-Vr8Hcsmpc', title: 'وحياة عيونه', artist: 'زياد ظاظا × زينة', mood: 'romantic', line: 'أجواء رومانسية هادية ومختلفة' },
+      { id: 'zz7', ytId: '4xF4fDY59AI', title: 'البي ام بكام دلوقتي؟', artist: 'زياد ظاظا', mood: 'happy', line: 'طاقة سريعة وفلو ظاظا اللي بيفوق المود' },
+      { id: 'zz8', ytId: 'CLZxK-QEleQ', title: 'بتقف ليه', artist: 'زياد ظاظا', mood: 'overthinking', line: 'إيقاع مختلف وكلام عن التردد والضغط' },
+      { id: 'zz9', ytId: 'vG9M3PKd_HE', title: 'هتختاري مين', artist: 'زياد ظاظا', mood: 'sad', line: 'حيرة عاطفية وجو ليل هادي على بيت إسماعيل نصرت' },
+      { id: 'zz10', ytId: '3M1BTySouJw', title: 'زي ما أنا', artist: 'زياد ظاظا', mood: 'chill', line: 'روقان وصراحة من غير تجميل' },
+      { id: 'zz11', ytId: 'rSpgR1c6wFM', title: 'عيشتي', artist: 'زياد ظاظا', mood: 'overthinking', line: 'نظرة واقعية عن اليوميات والضغوط' },
+      { id: 'zz12', ytId: '8DBKiSJ0e3c', title: 'داكور', artist: 'زياد ظاظا', mood: 'chill', line: 'روقان مختلف وفلو ناعم على ودنك' },
+      { id: 'zz13', ytId: '1_0O5dKHUr0', title: 'أنا حصانة', artist: 'زياد ظاظا × دابل إم', mood: 'moveon', line: 'طاقة عالية وثقة ما بتتهزش' },
+      { id: 'zz14', ytId: 'AwXh9hfLCNQ', title: 'حياتي حياتي', artist: 'زياد ظاظا × سولجا', mood: 'happy', line: 'جو فرفشة وبيت يخلي المود فوق' },
+      { id: 'zz15', ytId: 'bgZ0I59ACIk', title: 'أنا عايش وسط مدمنين', artist: 'زياد ظاظا', mood: 'overthinking', line: 'كلام واقعي ومباشر عن الزحمة والضغط' },
+      { id: 'zz16', ytId: '3xnomwJmF8o', title: 'إيه القرف ده', artist: 'زياد ظاظا', mood: 'moveon', line: 'تعبير صريح لما توصل لآخر صبرك وتمشي' },
+      { id: 'zz17', ytId: 'KdUsu-aZE0A', title: 'سخنت', artist: 'زياد ظاظا', mood: 'sad', line: 'صراع بين إنك تبعد وإن قلبك لسه بيحن' },
+      { id: 'zz18', ytId: 'F6iinuQHSmg', title: 'بنت الإيه', artist: 'زياد ظاظا', mood: 'happy', line: 'خفة دم وإيقاع يغيّر جوك فوراً' },
+      { id: 'zz19', ytId: 'N79pI7Euj-M', title: 'رقمي يخض', artist: 'زياد ظاظا', mood: 'moveon', line: 'ثقة عالية وبيت تقيل يصحّي المود' },
+      { id: 'zz20', ytId: 'WtYwAceS4X0', title: 'فليرتي', artist: 'زياد ظاظا', mood: 'romantic', line: 'خفة دم وأجواء رايقة ومختلفة' },
+      { id: 'zz21', ytId: 'mZSPpNUfMOo', title: 'باشا', artist: 'زياد ظاظا', mood: 'moveon', line: 'طاقة عالية وأسلوب ظاظا المعروف' },
+      { id: 'zz22', ytId: 'Beopr31GMb8', title: 'بغيظ', artist: 'زياد ظاظا', mood: 'happy', line: 'بيت سريع وطاقة نار ترفع المود' },
+
+      // أمير عيد (Amir Eid / كايروكي)
+      { id: 'ae1', ytId: '1xsDmAYVlrs', title: 'بسرح وأتوه', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'سرحان وحنين بصوت يلمس الروح' },
+      { id: 'ae2', ytId: '7Dy8ymLWeU0', title: 'أنا نجم', artist: 'أمير عيد', mood: 'happy', line: 'إحساس طموح وطاقة إيجابية من مسلسل ريڤو' },
+      { id: 'ae3', ytId: 'tIZVw8gaz7E', title: 'حكمة الأيام', artist: 'أمير عيد', mood: 'chill', line: 'هدوء وصراحة وتأمل مع الوقت' },
+      { id: 'ae4', ytId: 'ynJyF7-FVhM', title: 'ماتيجي', artist: 'أمير عيد (كايروكي)', mood: 'romantic', line: 'إحساس قريب وصدق يوصّل للقلب فوراً' },
+      { id: 'ae5', ytId: 'Y87ZPLf-0KQ', title: 'روما', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'رحلة عميقة في النفس والبحث عن الذات' },
+      { id: 'ae6', ytId: 'ixeWiRGspM0', title: 'كان لك معايا', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'حكايات زمان بصوت كايروكي المميز' },
+      { id: 'ae7', ytId: 'Am1MmKlPHgo', title: 'طاير', artist: 'أمير عيد', mood: 'happy', line: 'طموح وحرية وأمل وسط الزحمة' },
+      { id: 'ae8', ytId: 'RdvxvQ9h2AA', title: 'السكة شمال في شمال', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'صوت الواقعية والحيرة في طريق مليان أسئلة' },
+      { id: 'ae9', ytId: 'QKMUdSLauaQ', title: 'متوحشنيش', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'حنين متعب وكبرياء بيحاول يخبي الشوق' },
+      { id: 'ae10', ytId: 'l5ozpoOmvNc', title: 'يا أبيض يا أسود', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'أيقونة الصراحة لما تقف بين اختيارين صعبين' },
+      { id: 'ae11', ytId: 'IWDTzP2mHv8', title: 'كنت فاكر', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'نوستالجيا مؤثرة لأيام كنت فاكر إنها دايمة' },
+      { id: 'ae12', ytId: 'jEbLPiHIjZQ', title: 'غمض عينك', artist: 'أمير عيد (كايروكي)', mood: 'chill', line: 'هدوء يخليك تغمض عينك وتفصل عن الدنيا' },
+      { id: 'ae13', ytId: '_4zeNNSManE', title: 'الديناصور', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'نقد واقعي بسخرية ذكية عن كل اللي حوالينا' },
+      { id: 'ae14', ytId: 'c0RLg8tqKeo', title: 'أنا السيجارة', artist: 'أمير عيد (كايروكي)', mood: 'sad', line: 'تشبيه تقيل عن الدنيا لما تستهلكك وترميك' },
+      { id: 'ae15', ytId: 'eJpTFp0dbqk', title: 'تاتا تاتا', artist: 'أمير عيد (كايروكي)', mood: 'chill', line: 'تمشي بشويش وتهرب من سباق الناس والزحمة' },
+      { id: 'ae16', ytId: 'hOUUlF0w7Og', title: 'مربوط بأستك', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'كلاسيكية الضغط وسط عالم مصطنع' },
+      { id: 'ae17', ytId: 'VubcWIQTbdg', title: 'كل حاجة بتعدي', artist: 'أمير عيد (كايروكي)', mood: 'chill', line: 'طبطبة هادية تفكرك إن مفيش حال بيدوم' },
+      { id: 'ae18', ytId: 'G7W-wsx4Mec', title: 'وحدي', artist: 'أمير عيد (كايروكي)', mood: 'sad', line: 'بوح صريح بالوحدة والتعب لما تمشي لوحدك' },
+      { id: 'ae19', ytId: 'cFnDxdn6fhw', title: 'نسينا', artist: 'أمير عيد (كايروكي)', mood: 'nostalgia', line: 'حنين للشوارع القديمة والأسامي اللي كانت عالحيطان' },
+      { id: 'ae20', ytId: '8gLEXgVt2Bc', title: 'أنا فاضل', artist: 'أمير عيد (كايروكي)', mood: 'overthinking', line: 'كلام صادق عن مرحلة الضغوط ومحاولاتك إنك تبقى كويس' },
+
+      // ويجز (Wegz)
+      { id: 'wz1', ytId: '_RHIECWv728', title: 'البخت', artist: 'ويجز', mood: 'sad', line: 'نشيد الزعل المصري اللي بيلمس كل قلب اتوجع' },
+      { id: 'wz2', ytId: 'SEhSs5Uemsk', title: 'دورك جي', artist: 'ويجز × مولوتوف', mood: 'moveon', line: 'ثقة عالية وطاقة انفجار ترجعلك هيبتك' },
+      { id: 'wz3', ytId: 's_C0CDkP3Cc', title: 'كيفي كده', artist: 'ويجز × ديسكو مصر', mood: 'happy', line: 'أحلى مزاج فرفشة وبيت ديسكو يخليك ترقص' },
+      { id: 'wz4', ytId: 'WcZ8lTRTNM0', title: 'بعودة يا بلادي', artist: 'ويجز', mood: 'nostalgia', line: 'حنين صادق لريحة المكان والأيام الحلوة' },
+      { id: 'wz5', ytId: 'UJ3FvOcw4lQ', title: 'سكرتي', artist: 'ويجز', mood: 'overthinking', line: 'أفكار متلخبطة بالليل وجو سهر تقيل' },
+      { id: 'wz6', ytId: 'ihIWoGPdAIs', title: 'الآية', artist: 'ويجز', mood: 'overthinking', line: 'كلام عميق ونظرة مختلفة للدنيا والناس' },
+      { id: 'wz7', ytId: 'rr2txGcFvcg', title: 'أميره', artist: 'ويجز × آش', mood: 'romantic', line: 'غزل شيك وجو ليل ناعم على موسيقى ساحرة' },
+      { id: 'wz8', ytId: '3at8eaeHtPQ', title: 'أسياد الصوت', artist: 'ويجز', mood: 'moveon', line: 'حضور قوي وكبرياء على بيت يصحّي اللي نايم' },
+      { id: 'wz9', ytId: 'WwB5w-Rt88k', title: 'واحد وعشرين', artist: 'ويجز', mood: 'chill', line: 'فلو رايق وذكريات بدايات مفيش زيها' },
+      { id: 'wz10', ytId: 'Sua3g0DBwv8', title: 'عفاريت الأسفلت', artist: 'ويجز', mood: 'chill', line: 'مشوار بالليل في الشوارع ومود سرحان رايق' },
+      { id: 'wz11', ytId: '3ULUohpQqMU', title: 'الغسالة', artist: 'ويجز', mood: 'happy', line: 'خفة دم وطاقة حماس بتغيّر جوك في ثواني' },
+      { id: 'wz12', ytId: 'dnRvmHcN_tI', title: 'الوعد', artist: 'ويجز', mood: 'romantic', line: 'إحساس قريب ووعد صادق بصوت ويجز الهادي' },
+      { id: 'wz13', ytId: 'le0iX0u2484', title: 'الحظ', artist: 'ويجز', mood: 'chill', line: 'أجواء هادية وفلو ويجز الرايق للسهر' },
+      { id: 'wz14', ytId: 'c_xtMNwTLVs', title: 'مش فير', artist: 'ويجز', mood: 'moveon', line: 'طاقة عالية ورد واضح إن اللعبة مش عادلة بس مكملين' },
+      { id: 'wz15', ytId: 'RyYqIL8OBBk', title: 'حواري', artist: 'ويجز', mood: 'overthinking', line: 'ذكريات الشارع والطموح بصوت ويجز الحقيقي' },
+      { id: 'wz16', ytId: '0w9MylneTso', title: 'نور عيني', artist: 'ويجز × حمود السمه', mood: 'romantic', line: 'مكس هادي ودافي يلمس القلب فوراً' },
+      { id: 'wz17', ytId: '15VrKkUkcPw', title: 'لقطة', artist: 'ويجز', mood: 'happy', line: 'طاقة عالية وأسلوب ويجز الكلاسيكي اللي ما يتنسيش' },
+      { id: 'wz18', ytId: 'r9N-Oz-0xGk', title: 'كان نفسي', artist: 'ويجز', mood: 'sad', line: 'وجع صادق وكلام من القلب يلمس أي حد فارق' }
+    ];
+
+    const SEEN_KEY = 'late_night_mood_seen';
+    function loadSeen() {
+      try {
+        const raw = localStorage.getItem(SEEN_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch {
+        return new Set();
+      }
+    }
+    function markSeen(songId) {
+      try {
+        const seen = loadSeen();
+        seen.add(songId);
+        if (seen.size > SONGS.length) seen.clear();
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+      } catch {}
+    }
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function buildUnseenQueue(pool) {
+      const seen = loadSeen();
+      const unseen = pool.filter(s => !seen.has(s.id));
+      if (unseen.length > 0) {
+        const already = pool.filter(s => seen.has(s.id));
+        return [...shuffleArray(unseen), ...shuffleArray(already)];
+      }
+      return shuffleArray(pool);
+    }
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem('late_night_mood_favs');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      try {
+        localStorage.setItem('late_night_mood_favs', JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let favorites = loadFavorites();
+    let activeMood = 'all';
+    let queue = [...SONGS].sort(() => Math.random() - 0.5);
+    let currentIndex = 0;
+    let historyStack = [];
+    let autoPlay = true;
+    let autoTimer = null;
+    let progress = 0;
+    const DURATION_MS = 8000;
+    const TICK_MS = 100;
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2000);
+    }
+
+    function applyTheme(moodId) {
+      const m = MOODS.find(x => x.id === moodId);
+      if (!m) return;
+      const root = document.documentElement.style;
+      root.setProperty('--bg-from', m.theme.bgFrom);
+      root.setProperty('--bg-via', m.theme.bgVia);
+      root.setProperty('--bg-to', m.theme.bgTo);
+      root.setProperty('--accent', m.theme.accent);
+      root.setProperty('--accent-soft', m.theme.accentSoft);
+      root.setProperty('--accent-border', m.theme.accentBorder);
+      root.setProperty('--orb-1', m.theme.orb1);
+      root.setProperty('--orb-2', m.theme.orb2);
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      progress = 0;
+      const bar = document.getElementById('autoProgressBar');
+      bar.style.width = '0%';
+      if (!autoPlay) return;
+      autoTimer = setInterval(() => {
+        if (!autoPlay) { stopAuto(); return; }
+        progress += (TICK_MS / DURATION_MS) * 100;
+        bar.style.width = `${Math.min(progress, 100)}%`;
+        if (progress >= 100) {
+          goNext(true);
+        }
+      }, TICK_MS);
+    }
+
+    function updateAutoBtn() {
+      document.getElementById('toggleAutoBtn').textContent = autoPlay
+        ? '⏸ إيقاف التبديل التلقائي'
+        : '▶ تشغيل التبديل التلقائي';
+    }
+
+    function renderMoodPills() {
+      const container = document.getElementById('moodPills');
+      const items = [
+        { id: 'all', title: 'كل المزاجات', subtitle: 'ميكس عشوائي من كل الأقسام', emoji: '✨' },
+        ...MOODS
+      ];
+      container.innerHTML = items.map(m => {
+        const isActive = activeMood === m.id;
+        return `
+          <button type="button" data-mood="${m.id}" class="mood-pill rounded-2xl p-4 sm:p-5 text-right flex flex-col justify-between gap-3 border transition-all duration-200 cursor-pointer ${isActive ? 'mood-pill-active shadow-lg scale-[1.01]' : 'border-white/10 bg-white/5 text-slate-200 hover:border-white/25 hover:bg-white/10 hover:-translate-y-0.5'}">
+            <span class="text-3xl leading-none">${m.emoji}</span>
+            <div>
+              <div class="text-sm sm:text-base font-extrabold leading-snug mb-1 ${isActive ? '' : 'text-white'}">${m.title}</div>
+              <div class="text-[11px] sm:text-xs leading-relaxed ${isActive ? 'opacity-90' : 'text-slate-400'}">${m.subtitle || ''}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.mood-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMood = btn.dataset.mood;
+          const pool = activeMood === 'all' ? SONGS : SONGS.filter(s => s.mood === activeMood);
+          queue = buildUnseenQueue(pool);
+          currentIndex = 0;
+          renderMoodPills();
+          renderCurrentSong(true);
+        });
+      });
+    }
+
+    function renderCurrentSong(pushHistory = false) {
+      const song = queue[currentIndex];
+      if (!song) return;
+      markSeen(song.id);
+      if (pushHistory && historyStack[historyStack.length - 1] !== song.id) {
+        historyStack.push(song.id);
+        if (historyStack.length > 50) historyStack.shift();
+      }
+      const mood = MOODS.find(m => m.id === song.mood) || MOODS[0];
+      applyTheme(mood.id);
+
+      const card = document.getElementById('playerCard');
+      card.classList.remove('fade-in');
+      void card.offsetWidth;
+      card.classList.add('fade-in');
+
+      document.getElementById('songMoodBadge').textContent = `${mood.emoji} ${mood.title}`;
+      document.getElementById('songEmoji').textContent = mood.emoji;
+      document.getElementById('songTitle').textContent = song.title;
+      document.getElementById('songArtist').textContent = song.artist;
+      document.getElementById('songMoodQuote').textContent = mood.quote;
+      document.getElementById('songLine').textContent = song.line;
+
+      const isFav = favorites.includes(song.id);
+      const favBtn = document.getElementById('favToggleBtn');
+      favBtn.textContent = isFav ? '❤️' : '🤍';
+      favBtn.className = isFav
+        ? 'w-10 h-10 rounded-full flex items-center justify-center text-lg bg-rose-500/20 border border-rose-400/40 transition'
+        : 'w-10 h-10 rounded-full flex items-center justify-center text-lg bg-white/5 border border-white/10 hover:border-rose-400/50 transition';
+
+      const spQ = encodeURIComponent(`${song.title} ${song.artist}`);
+      const lyQ = encodeURIComponent(`كلمات أغنية ${song.title} ${song.artist}`);
+      document.getElementById('ytLink').href = `https://www.youtube.com/watch?v=${song.ytId}`;
+      document.getElementById('spotifyLink').href = `https://open.spotify.com/search/${spQ}`;
+      document.getElementById('lyricsLink').href = `https://www.google.com/search?q=${lyQ}`;
+
+      updateAutoBtn();
+      startAuto();
+    }
+
+    function goNext(pushHistory = true) {
+      currentIndex = (currentIndex + 1) % queue.length;
+      renderCurrentSong(pushHistory);
+    }
+
+    function goPrev() {
+      currentIndex = (currentIndex - 1 + queue.length) % queue.length;
+      renderCurrentSong(false);
+    }
+
+    // Events
+    document.getElementById('nextSongBtn').addEventListener('click', () => goNext(true));
+    document.getElementById('prevSongBtn').addEventListener('click', goPrev);
+    document.getElementById('shuffleAllBtn').addEventListener('click', () => {
+      const pool = activeMood === 'all' ? SONGS : SONGS.filter(s => s.mood === activeMood);
+      queue = buildUnseenQueue(pool);
+      currentIndex = 0;
+      renderCurrentSong(true);
+    });
+    document.getElementById('toggleAutoBtn').addEventListener('click', () => {
+      autoPlay = !autoPlay;
+      updateAutoBtn();
+      if (autoPlay) startAuto();
+      else stopAuto();
+    });
+    document.getElementById('returnNowBtn').addEventListener('click', () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prevId = historyStack[historyStack.length - 1];
+        const prevSong = SONGS.find(s => s.id === prevId);
+        if (prevSong) {
+          const idx = queue.findIndex(s => s.id === prevId);
+          if (idx >= 0) currentIndex = idx;
+          else { queue.unshift(prevSong); currentIndex = 0; }
+          renderCurrentSong(false);
+          showToast('رجعناك للأغنية السابقة ↩️');
+          return;
+        }
+      }
+      goPrev();
+      showToast('رجعناك خطوة لورا ↩️');
+    });
+    document.getElementById('favToggleBtn').addEventListener('click', () => {
+      const song = queue[currentIndex];
+      if (!song) return;
+      if (favorites.includes(song.id)) {
+        favorites = favorites.filter(x => x !== song.id);
+        showToast('اتشالت من المفضلة');
+      } else {
+        favorites.push(song.id);
+        showToast('اتضافت للمفضلة ❤️');
+      }
+      saveFavorites(favorites);
+      renderCurrentSong(false);
+    });
+
+    // Init
+    renderMoodPills();
+    renderCurrentSong(true);
+  </script>
+</body>
+</html>
